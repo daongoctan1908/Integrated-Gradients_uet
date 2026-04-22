@@ -2,7 +2,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 import PIL.Image
 
-from cStringIO import StringIO
+try:
+  from cStringIO import StringIO
+except ImportError:
+  from io import BytesIO as StringIO
 from IPython.display import display
 from IPython.display import Image
 from scipy import ndimage
@@ -165,7 +168,7 @@ def Outlines(attributions, percentage=90,
   # Compute the percentage of top components to keep.
   sorted_sums_and_masks = sorted(
       component_sums, key=lambda x: x[0], reverse=True)
-  sorted_sums = zip(*sorted_sums_and_masks)[0]
+  sorted_sums = [item[0] for item in sorted_sums_and_masks]
   cumulative_sorted_sums = np.cumsum(sorted_sums)
   cutoff_threshold = percentage * overall_sum / 100
   cutoff_idx = np.where(cumulative_sorted_sums >= cutoff_threshold)[0][0]

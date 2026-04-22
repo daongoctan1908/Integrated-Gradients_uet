@@ -1,134 +1,170 @@
 # Integrated Gradients
-(*a.k.a. Path-Integrated Gradients, a.k.a. Axiomatic Attribution for Deep
-Networks*)
 
-**Contact**: integrated-gradients AT gmail.com
+Repo này dùng để chạy demo **Integrated Gradients** cho mô hình ảnh Inception v1, kèm notebook mẫu và thư viện tính attribution/visualization.
 
-**Contributors** (alphabetical, last name):
-* Kedar Dhamdhere (Google)
-* Pramod Kaushik Mudrakarta (U. Chicago)
-* Mukund Sundararajan (Google)
-* Ankur Taly (Google Brain)
-* Jinhua (Shawn) Xu  (Verily)
+Phiên bản trong repo đã được chỉnh lại để:
+- chạy bằng **Docker**
+- mở được bằng **VS Code Dev Containers**
+- dùng **Python 3.7 + TensorFlow 1.15.5**
 
-We study the problem of attributing the prediction of a deep network to its
-input features, as an attempt towards explaining individual predictions. For
-instance, in an object recognition network, an attribution method could tell us
-which pixels of the image were responsible for a certain label being picked, or
-which words from sentence were indicative of strong sentiment.
+## Nội dung chính
 
-Applications range from helping a developer debug, allowing analysts to explore
-the logic of a network, and to give end-user’s some transparency into the reason
-for a network’s prediction.
+- `ig_inception.ipynb`: notebook demo chính, chạy được ngay
+- `ig-bert.ipynb`: notebook BERT, cần cung cấp thêm SavedModel bên ngoài
+- `IntegratedGradients/`: phần cài đặt thuật toán Integrated Gradients
+- `VisualizationLibrary/`: các hàm visualize attribution
+- `InceptionModel/`: graph `.pb` và label của Inception v1
+- `Images/`: ảnh mẫu để test
 
-**Integrated Gradients** is a variation on computing the gradient of the
-prediction output w.r.t. features of the input. It requires no modification to
-the original network, is simple to implement, and is applicable to a variety of
-deep models (sparse and dense, text and vision).
+## Yêu cầu
 
-## Relevant papers and slide decks
+Để chạy theo cách được khuyến nghị, máy cần có:
 
-* [**Axiomatic Attribution for Deep Networks**][icml-paper] -- *Mukund Sundararajan, Ankur Taly, Qiqi Yan*, Proceedings of International Conference on Machine Learning (**ICML**), 2017
-  
-  This paper introduced the Integrated Gradients method. It presents an axiomatic justification of the method along with applications to various deep networks.
-  [Slide deck][icml-slides]
-  
-* [**Did the model understand the questions?**][acl-paper] -- *Pramod Mudrakarta, Ankur Taly, Mukund Sundararajan, Kedar Dhamdhere*, Proceedings of Association of Computational Linguistics (**ACL**), 2018
-  
-  This paper discusses an application of integrated gradients for evaluating the robustness of question-answering networks. 
-  [Slide deck][acl-slides]
+- Docker Desktop
+- Git
+- VS Code
 
+Nếu dùng VS Code thì nên cài thêm extension:
 
-## Implementing Integrated Gradients 
+- `Dev Containers`
+- `Python`
+- `Jupyter`
 
-This [How-To document][howto] describes the steps involved in implementing integrated gradients
-for an arbitrary deep network.
+## Cách chạy nhanh bằng Docker
 
-This repository provideds code for implementing integrated gradients for networks
-with image inputs. It is structured as follows:
-* [Integrated Gradients library][intgrad-lib]: Library implementing the core
-integrated gradients algorithm.
-* [Visualization library][vis-lib]: Library implementing methods for visualizing
-atributions for image models.
-* [Inception notebook][incp-notebook]: A [Jupyter](http://jupyter.org/) notebook
-for generating and visualizing atributions for the [Inception (v1)][incp-paper]
-object recognition network.
+Clone repo:
 
-We recommend starting with the notebook. To run the notebook, please follow the following instructions.
-* Clone this repository
-  
-  ```
-  git clone https://github.com/ankurtaly/Integrated-Gradients.git
-  ```
-* In the same directory, run the Jupyter notebook server.
-  
-  ```
-  jupyter notebook
-  ```
-  Instructions for installing Jupyter are available [here](http://jupyter.readthedocs.io/en/latest/install.html).
-  Please make sure that you have [TensorFlow][tf], [NumPy][np], and [PIL.Image][pillow] installed for
-  Python 2.7.
-* Open `ig_inception.ipynb` and run all cells.
+```bash
+git clone <URL_REPO_CUA_BAN>
+cd Integrated-Gradients
+```
 
-<!---
-## Visualizations
+Build và chạy container:
 
-Below are some visualizations of interior gradients (as a GIF) and integrated
-gradients for some images from the ImageNet object recognition dataset. For
-comparison, we also show a visualization of the gradients at the actual image.
+```bash
+docker compose up --build -d
+```
 
-### Image: 6864d7789068273e
-![6864d7789068273e](/Visualizations/IntegratedGradients/6864d7789068273e.jpg)
-### Image: e60dfdf262c5c74f
-![e60dfdf262c5c74f](/Visualizations/IntegratedGradients/e60dfdf262c5c74f.jpg)
-### Image: 35655d94a4557fbb
-![35655d94a4557fbb](/Visualizations/IntegratedGradients/35655d94a4557fbb.jpg)
-### Image: bda7f59b986d42c0
-![bda7f59b986d42c0](/Visualizations/IntegratedGradients/bda7f59b986d42c0.jpg)
-### Image: 96bb6e948866e5b5
-![96bb6e948866e5b5](/Visualizations/IntegratedGradients/96bb6e948866e5b5.jpg)
-### Image: 80c64f2e27f8784a
-![80c64f2e27f8784a](/Visualizations/IntegratedGradients/80c64f2e27f8784a.jpg)
-### :gImage: b19f875f181025d3
-![b19f875f181025d3](/Visualizations/IntegratedGradients/b19f875f181025d3.jpg)
-### Image: 2f401b18be02d7fe
-![2f401b18be02d7fe](/Visualizations/IntegratedGradients/2f401b18be02d7fe.jpg)
-### Image: 92445d6529368418
-![92445d6529368418](/Visualizations/IntegratedGradients/92445d6529368418.jpg)
-### Image: ba1011c8f9633a49
-![ba1011c8f9633a49](/Visualizations/IntegratedGradients/ba1011c8f9633a49.jpg)
-### Image: 3721d654514bc885
-![3721d654514bc885](/Visualizations/IntegratedGradients/3721d654514bc885.jpg)
-### Image: 12ec21fa7003eae5
-![12ec21fa7003eae5](/Visualizations/IntegratedGradients/12ec21fa7003eae5.jpg)
-### Image: 82262660db12ad85
-![82262660db12ad85](/Visualizations/IntegratedGradients/82262660db12ad85.jpg)
-### Image: b2ab69fbb052b435
-![b2ab69fbb052b435](/Visualizations/IntegratedGradients/b2ab69fbb052b435.jpg)
-### Image: 9a7e268c95022a1c
-![9a7e268c95022a1c](/Visualizations/IntegratedGradients/9a7e268c95022a1c.jpg)
-### Image: 023d8b91c64faf4b
-![023d8b91c64faf4b](/Visualizations/IntegratedGradients/023d8b91c64faf4b.jpg)
-### Image: 7f12674c6943381d
-![7f12674c6943381d](/Visualizations/IntegratedGradients/7f12674c6943381d.jpg)
-### Image: 7bcfe0265ad6a2b5
-![7bcfe0265ad6a2b5](/Visualizations/IntegratedGradients/7bcfe0265ad6a2b5.jpg)
-### Image: 518a1c0660c5e32e
-![518a1c0660c5e32e](/Visualizations/IntegratedGradients/518a1c0660c5e32e.jpg)
-### Image: e9c7c07cb5730dac
-![e9c7c07cb5730dac](/Visualizations/IntegratedGradients/e9c7c07cb5730dac.jpg)
--->
+Sau khi container chạy xong, mở:
 
-[howto]:https://github.com/ankurtaly/Integrated-Gradients/tree/master/howto.md
-[intgrad-lib]:https://github.com/ankurtaly/Integrated-Gradients/tree/master/IntegratedGradients
-[vis-lib]:https://github.com/ankurtaly/Integrated-Gradients/tree/master/VisualizationLibrary
-[incp-notebook]:https://github.com/ankurtaly/Integrated-Gradients/blob/master/attributions.ipynb
-[incp-paper]:http://www.cv-foundation.org/openaccess/content_cvpr_2015/papers/Szegedy_Going_Deeper_With_2015_CVPR_paper.pdf
-[icml-paper]:http://proceedings.mlr.press/v70/sundararajan17a/sundararajan17a.pdf
-[acl-paper]:https://arxiv.org/abs/1805.05492
-[icml-slides]: https://github.com/ankurtaly/Integrated-Gradients/tree/master/icml_slides.pdf
-[acl-slides]:https://github.com/pramodkaushik/acl18_results/blob/master/talk_slides_ACL2018.pdf
-[attributions-code]:https://github.com/ankurtaly/Attributions/blob/master/attributions.ipynb
-[tf]:https://www.tensorflow.org/install/
-[np]:https://docs.scipy.org/doc/numpy/user/install.html
-[pillow]:http://pillow.readthedocs.io/en/3.1.x/installation.html
+```text
+http://localhost:8888
+```
+
+Jupyter Notebook sẽ chạy trong container và mount trực tiếp source code từ máy host vào `/workspace`.
+
+## Chạy bằng VS Code
+
+Mở thư mục repo bằng VS Code, sau đó:
+
+1. Nhấn `Ctrl+Shift+P`
+2. Chọn `Dev Containers: Reopen in Container`
+
+Nếu VS Code hỏi chọn interpreter/kernel, chọn:
+
+```text
+Python 3.7.17 /usr/local/bin/python
+```
+
+Không chọn interpreter `Python 3.9.x /usr/bin/python3`.
+
+Nếu vừa sửa `Dockerfile`, `docker/requirements.txt` hoặc `docker-compose.yml`, nên rebuild lại container:
+
+```text
+Dev Containers: Rebuild and Reopen in Container
+```
+
+## Cách chạy notebook mẫu
+
+Notebook nên chạy đầu tiên là:
+
+```text
+ig_inception.ipynb
+```
+
+Flow chuẩn:
+
+1. mở `ig_inception.ipynb`
+2. chọn kernel `Python 3.7.17 /usr/local/bin/python`
+3. `Restart Kernel`
+4. `Run All`
+
+Notebook này dùng sẵn:
+
+- graph Inception tại `./InceptionModel/tensorflow_inception_graph.pb`
+- labels tại `./InceptionModel/imagenet_comp_graph_label_strings.txt`
+- ảnh mẫu trong thư mục `./Images`
+
+## Notebook BERT
+
+`ig-bert.ipynb` không chạy full ngay sau khi clone repo vì còn cần:
+
+- một **BERT SavedModel directory**
+- đường dẫn `SAVED_MODEL_PATH` trỏ tới model đó
+
+Tokenizer đã có sẵn trong repo:
+
+```text
+./BertModel/bert_tokenizer.pkl
+```
+
+## Dừng môi trường
+
+Dừng container:
+
+```bash
+docker compose down
+```
+
+Nếu chỉ sửa file `.py` hoặc `.ipynb` thì **không cần rebuild**. Container sẽ thấy thay đổi ngay vì source code đang được mount trực tiếp.
+
+Chỉ cần build lại khi thay đổi:
+
+- `Dockerfile`
+- `docker/requirements.txt`
+- `docker-compose.yml`
+
+## Lỗi thường gặp
+
+### 1. VS Code báo thiếu `glibc >= 2.28`
+
+Repo này đã chuyển sang base image mới hơn để VS Code Server attach được. Nếu vẫn gặp lỗi, rebuild container:
+
+```bash
+docker compose down
+docker compose up --build -d
+```
+
+### 2. Notebook bắt chọn kernel
+
+Chọn đúng:
+
+```text
+Python 3.7.17 /usr/local/bin/python
+```
+
+### 3. TensorFlow lỗi liên quan `protobuf`
+
+Repo đã pin:
+
+```text
+protobuf==3.20.3
+```
+
+Nếu container cũ vẫn lỗi, chạy lại:
+
+```bash
+docker compose down
+docker compose up --build -d
+```
+
+## Tham khảo
+
+- Paper: [Axiomatic Attribution for Deep Networks](http://proceedings.mlr.press/v70/sundararajan17a/sundararajan17a.pdf)
+- Slide: [ICML slides](https://github.com/ankurtaly/Integrated-Gradients/tree/master/icml_slides.pdf)
+- Hướng dẫn ý tưởng tổng quát: [howto.md](./howto.md)
+
+## Ghi chú
+
+- Môi trường hiện tại ưu tiên cách chạy bằng Docker thay vì cài tay trên máy host.
+- Jupyter trong container đang mở không cần token; chỉ nên dùng trong môi trường local hoặc mạng nội bộ tin cậy.

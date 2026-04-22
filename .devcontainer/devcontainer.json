@@ -1,0 +1,25 @@
+{
+  "name": "Integrated Gradients",
+  "dockerComposeFile": [
+    "../docker-compose.yml"
+  ],
+  "service": "notebook",
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+  "overrideCommand": false,
+  "remoteUser": "root",
+  "forwardPorts": [
+    8888
+  ],
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/local/bin/python"
+      },
+      "extensions": [
+        "ms-python.python",
+        "ms-toolsai.jupyter"
+      ]
+    }
+  }
+}

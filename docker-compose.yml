@@ -1,0 +1,22 @@
+services:
+  notebook:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: integrated-gradients:local
+    ports:
+      - "8888:8888"
+    volumes:
+      - .:/workspace
+    working_dir: /workspace
+    environment:
+      PYTHONPATH: /workspace
+    command: >
+      bash -lc "jupyter notebook
+      --ip=0.0.0.0
+      --port=8888
+      --no-browser
+      --allow-root
+      --notebook-dir=/workspace
+      --NotebookApp.token=''
+      --NotebookApp.password=''"

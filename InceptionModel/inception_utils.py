@@ -7,7 +7,7 @@ def load_model(model_path):
   graph = tf.Graph()
   cfg = tf.ConfigProto(gpu_options={'allow_growth':True})
   sess = tf.InteractiveSession(graph=graph, config=cfg)
-  graph_def = tf.GraphDef.FromString(open(model_path).read())
+  graph_def = tf.GraphDef.FromString(open(model_path, 'rb').read())
   tf.import_graph_def(graph_def)
   return sess, graph
 
